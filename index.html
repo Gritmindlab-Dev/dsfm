@@ -2009,7 +2009,7 @@
   function maybePopup(docs){
     if(!state.name || document.getElementById("announce-popup")) return;
     var list = (docs || []).map(function(d){ var o = d.data() || {}; o.id = d.id; return o; })
-      .filter(function(n){ return n.popup && collegeVisible(n) && (Date.now() - (n.createdAt || 0)) < 864e5; })
+      .filter(function(n){ return n.popup && collegeVisible(n) && (n.popupUntil ? Date.now() < n.popupUntil : (Date.now() - (n.createdAt || 0)) < 864e5); })
       .sort(function(a, b){ return (b.createdAt || 0) - (a.createdAt || 0); });
     var n = list.filter(function(x){
       if(popupShown[x.id]) return false;
