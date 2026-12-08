@@ -294,8 +294,9 @@
         '<div class="hb-d" style="margin-top:12px;font-size:12.5px">※ 우리 팀에는 투표할 수 없어요.</div></div>';
     } else if(v === "apply"){
       var cfa = S.cfg || {}, ap = S.applied;
-      h = '<button type="button" class="hb-back" data-hb="home">← 처음 화면으로</button>' + head() +
-        '<div class="hb-card"><h3>🙋 2027 멘토 사전 접수</h3><div class="hb-d">2027학년도 신입생 멘토링(DS-FM/GLM)에서 <b>27학번의 첫 번째 선배</b>가 되어 주세요! 신입생의 학교생활 적응을 돕고 싶은 재학생이라면 누구나 신청할 수 있어요.</div>' +
+      h = '<button type="button" class="hb-back" data-hb="home">← 처음 화면으로</button>' +
+        '<div class="hb-head"><small>덕성여대 신입생 멘토링(DS-FM/GLM)</small><b>2027 멘토 사전 접수<span>MENTOR RECRUIT</span></b><p>📌 2026. 12. 21.(월)까지 접수</p></div>' +
+        '<div class="hb-card"><h3>🙋 모집 안내</h3><div class="hb-d">2027학년도 신입생 멘토링(DS-FM/GLM)에서 <b>27학번의 첫 번째 선배</b>가 되어 주세요! 신입생의 학교생활 적응을 돕고 싶은 재학생이라면 누구나 신청할 수 있어요.</div>' +
         '<table class="hb-info">' +
           '<tr><th>모집 대상</th><td>2027학년도에 재학하는 덕성여대 학생 누구나<small>올해 활동한 멘토·멘티도 신청할 수 있어요</small></td></tr>' +
           '<tr><th>활동 내용</th><td>신입생 팀을 맡아 학교생활 적응 돕기<small>팀 모임 · 온라인 공유공간 활동 · 멘토링 행사 참여 · 학기 말 결과보고서 제출</small></td></tr>' +
