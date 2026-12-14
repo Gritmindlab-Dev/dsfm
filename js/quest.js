@@ -13,7 +13,6 @@
   "use strict";
 
   var START = new Date("2026-11-12T09:00:00+09:00").getTime();
-  var END   = new Date("2026-11-20T23:59:59+09:00").getTime();
   var PREVIEW = /[?&]quest=preview\b/.test(location.search);
   var COLLEGES = ["글로벌융합대학","아트앤디자인대학","과학기술대학","자유전공학부"];
   var SEMS = ["1학년 1학기","1학년 2학기","2학년 1학기","2학년 2학기","3학년 1학기","3학년 2학기","4학년 1학기","4학년 2학기"];
@@ -176,7 +175,6 @@
     return n;
   }
   function myComments(){
-    var k = myOwnerKey();
     var ids = {}; latestPosts().forEach(function(x){ ids[x.id] = 1; });
     return S.cmts.filter(function(c){ return ids[c.c.postId] && (c.c.rosterId ? c.c.rosterId === S.me.rosterId : (c.c.author === S.me.name && c.c.team === S.me.team)); });
   }
