@@ -40,14 +40,6 @@
   ::selection{background:var(--blush);}
   img{max-width:100%;display:block;}
 
-  .proto-badge{
-    position:fixed; bottom:10px; right:12px; z-index:50;
-    background:rgba(76,18,38,.55); color:#fff;
-    font-size:9.5px; font-weight:600; letter-spacing:.04em;
-    padding:3px 9px; border-radius:999px;
-    backdrop-filter:blur(2px);
-  }
-
   /* ---------- LOGIN SCREEN ---------- */
   #login-screen{
     min-height:100vh;
@@ -57,25 +49,6 @@
       radial-gradient(1200px 700px at 50% -12%, #fdf1f3 0%, var(--blush) 62%, var(--blush) 100%);
     position:relative; overflow:hidden;
   }
-  .deco-light{
-    position:absolute; inset:auto -6% -6% -6%;
-    height:40%;
-    background:var(--wine-soft);
-    clip-path:polygon(0 46%, 100% 0%, 100% 100%, 0% 100%);
-    opacity:.55;
-  }
-  .deco-band{
-    position:absolute; inset:auto -6% -10% -6%;
-    height:30%;
-    background:var(--wine-deep);
-    clip-path:polygon(0 58%, 100% 14%, 100% 100%, 0% 100%);
-  }
-  .deco-buildings{
-    position:absolute; left:0; right:0; bottom:6.5%; height:64px;
-    display:flex; justify-content:space-between; pointer-events:none;
-  }
-  .deco-buildings svg{opacity:.35; height:100%; width:auto;}
-  .deco-buildings .r{transform:scaleX(-1);}
   .login-card{
     position:relative; z-index:2;
     width:100%; max-width:392px;
@@ -91,25 +64,6 @@
     box-shadow:0 0 0 1px var(--line), 0 6px 16px -8px rgba(76,18,38,.35);
   }
   .crest img{width:100%;height:100%;object-fit:cover;}
-  .logo-full{
-    display:block; margin:0 auto 4px; width:100%; max-width:272px; height:auto;
-  }
-  .school-name{
-    text-align:center; font-family:"Noto Sans KR",sans-serif;
-    font-weight:700; font-size:18px; letter-spacing:-.01em; color:var(--ink);
-  }
-  .school-name-en{
-    text-align:center; font-size:10px; letter-spacing:.16em; color:var(--ink-soft);
-    margin-top:2px; font-weight:500;
-  }
-  .login-divider{height:1px; background:var(--line); margin:18px 0 20px;}
-  .program-title{
-    text-align:center; font-family:"Noto Sans KR",sans-serif; font-weight:700;
-    font-size:22px; color:var(--wine-deep);
-  }
-  .program-sub{
-    text-align:center; font-size:12.5px; color:var(--ink-soft); margin-top:5px;
-  }
   .login-form{margin-top:26px; display:flex; flex-direction:column; gap:11px;}
   .field{
     display:flex; align-items:center; gap:10px;
@@ -134,17 +88,12 @@
   }
   .login-btn:hover{background:var(--wine);}
   .login-btn:active{transform:scale(.99);}
-  .login-note{
-    margin-top:16px; font-size:11px; color:var(--ink-soft); text-align:center; line-height:1.6;
-  }
-  .login-note b{color:var(--wine-deep);}
 
   /* ---------- DASHBOARD ---------- */
   #dashboard{display:none; min-height:100vh;}
   .shell{display:flex; min-height:100vh;}
   .rail{
     width:236px; flex:none;
-    background:linear-gradient(190deg, var(--wine-deep), var(--wine));
     color:#fff; padding:26px 18px; display:flex; flex-direction:column;
     position:sticky; top:0; height:100vh;
   }
@@ -248,10 +197,6 @@
   .notice-label{font-size:14px; font-weight:700;}
   .notice-detail{font-size:12.5px; color:var(--ink-soft); margin-top:5px; line-height:1.65;}
 
-  .meeting-card{padding:16px 18px; display:flex; gap:14px; align-items:flex-start;}
-  .meeting-cadence{font-size:15px; font-weight:700; color:var(--wine-deep);}
-  .meeting-note{font-size:12.5px; color:var(--ink-soft); margin-top:6px; line-height:1.65;}
-
   .checklist{display:flex; flex-direction:column; gap:8px;}
   .check-item{
     display:flex; align-items:center; gap:11px; background:var(--paper); border:1px solid var(--line);
@@ -296,8 +241,6 @@
   .checklist-composer input[type=text]:focus{border-color:var(--wine-soft); background:var(--paper);}
   #check-task-input{flex:1; min-width:180px;}
   #check-due-input{width:150px;}
-  .link-uploader{margin-top:10px;}
-  .uploader-link-icon{font-size:16px; flex:none;}
   .photo-grid{
     margin-top:18px; display:grid; grid-template-columns:repeat(auto-fill,minmax(216px,1fr)); gap:14px;
   }
@@ -336,8 +279,6 @@
   .vote-btn:hover{border-color:var(--wine-soft);}
   .vote-btn.selected{background:var(--wine-deep); border-color:var(--wine-deep); color:#fff;}
   .vote-btn.absent.selected{background:var(--ink-soft); border-color:var(--ink-soft);}
-  .vote-counts{display:flex; gap:18px; margin-top:16px; font-size:12px; color:var(--ink-soft);}
-  .vote-counts b{color:var(--ink); font-size:14px;}
   .vote-mine{margin-top:10px; font-size:11.5px; color:var(--wine-deep); font-weight:700;}
 
   /* 인증게시판 */
@@ -534,7 +475,6 @@
   }
   .home-goto-btn:hover{text-decoration:underline;}
   .home-empty{font-size:12.5px; color:var(--ink-soft); padding:4px 2px;}
-  .home-item-meta{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
 
   /* all:unset 로 풀린 box-sizing 복구 — 버튼이 카드 밖으로 삐져나오지 않게 */
   .modal-body .upload-btn, .roster-form .composer-send, .vote-btn, .cal-cell,
@@ -558,11 +498,6 @@
   .sug-reply{margin-top:8px; font-size:12.5px; line-height:1.6; background:var(--cream); border-radius:10px; padding:9px 12px; white-space:pre-wrap;}
   .sug-reply b{display:block; font-size:11px; color:var(--wine-deep); margin-bottom:2px;}
   .mypage-stat-sub{font-size:11px; color:var(--ink-soft); margin-top:3px;}
-  .login-demo-hint{
-    margin-top:12px; padding:10px 12px; border-radius:10px; background:var(--cream); border:1px dashed var(--line);
-    font-size:11.5px; color:var(--ink-soft); line-height:1.65;
-  }
-  .login-demo-hint b{color:var(--wine-deep);}
 
 
   .mission-card{margin-top:14px; padding:20px 22px;}
@@ -650,10 +585,6 @@
   .ls2-guide{margin-top:22px; font-size:13.5px; color:var(--ink-soft); padding-bottom:12px; border-bottom:3px solid var(--ink);}
   .ls2-ttl{margin:24px 0 12px; font-size:20px; font-weight:800; color:var(--ink);}
   .ls2 .login-form{margin-top:0;}
-  .ls2-note{margin-top:14px; font-size:12.5px; color:var(--ink-soft);}
-  .ls2-admin{margin-top:18px;}
-  .ls2-admin a{box-shadow:none !important; border:1px solid var(--line); background:#fff !important;}
-  .ls2-mark{width:52px; height:52px; border-radius:50%; background:var(--wine); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:17px; letter-spacing:-.5px; flex:none;}
   .ls2 .login-form{gap:10px;}
   .ls2 .field{border-radius:0 !important; background:#fff !important; border:1px solid #d9d0d3 !important; padding:0 14px !important; height:48px; box-shadow:none !important;}
   .ls2 .field .ico{display:none;}
@@ -687,8 +618,6 @@
     .ls2-foot{font-size:11.5px; padding:14px 16px;}
     .ls2-foot b{display:block; margin:0 0 2px;}
   }
-  /* 행사 종료 — 현장 공지 배너 숨김 */
-  #picnic-banner{display:none !important;}
   /* 왼쪽 메뉴 — 조금 더 밝은 와인 */
   .rail{background:linear-gradient(190deg,#62182f 0%,#8a2b4c 100%);}
   #rail-nav button.nav-past{margin-top:8px; border-top:1px solid rgba(255,255,255,.16); border-radius:0 0 10px 10px; padding-top:14px;}
@@ -900,7 +829,6 @@
 
     <main class="main">
       <div class="main-inner">
-        <div class="pk-banner" id="picnic-banner"></div>
 
         <!-- PICNIC DAY (10/29) 미션 — js/picnic.js 가 그려요 -->
         <section id="page-picnic" class="page" style="display:none">
@@ -1243,16 +1171,6 @@
     appId: "1:431929065623:web:bbd20ab2a8319fe2b569d2"
   };
 
-  var NOTICES = [
-    {tag:"전체 이벤트", label:"PICNIC DAY", detail:"10월 18일(일) 오후 1시, 영근터에서 진행돼요. 팀별 참가 신청은 10월 12일까지 QUEST BOARD에서 받아요."},
-    {tag:"공통 마감", label:"QUEST 미션 마감", detail:"10월 31일(토)까지 EAT·CAMPUS·LOCAL·TOGETHER 중 2개 이상 완료해주세요. RANDOM은 이번 달 깜짝 공개돼요."},
-    {tag:"공통 마감", label:"활동보고서 제출", detail:"11월 20일(금)까지 개인별 활동보고서를 제출해주세요. 작성 가이드는 공지사항에 곧 올라올 예정이에요."}
-  ];
-
-  var MEETING = {
-    cadence:"매주 목요일 13:00~14:00 (공강 시간)",
-    note:"장소는 팀 자유 선택이에요 — 학식당, 학생회관 라운지 등 편한 곳에서 진행하면 돼요. 사정이 있으면 팀 안에서 요일을 바꿔도 괜찮아요. 만난 기록은 자유게시판이나 사진 게시판에 한 줄이라도 남겨주세요."
-  };
 
   function esc(s){
     return String(s).replace(/[&<>"']/g, function(c){
@@ -1467,7 +1385,6 @@
     for(var i = 0; i < startWeekday; i++) cells.push('<div class="cal-cell empty"></div>');
     for(var d = 1; d <= total; d++){
       var key = calDateKey(y, m, d);
-      var isThu = new Date(y, m, d).getDay() === 4;
       var dayEvents = calEventsCache.filter(function(e){ return collegeVisible(e) && e.date === key; });
       var chips = [];
 
@@ -1493,7 +1410,6 @@
       return;
     }
     var d = new Date(calSelectedDate + "T00:00:00");
-    var isThu = d.getDay() === 4;
     var dayEvents = calEventsCache.filter(function(e){ return collegeVisible(e) && e.date === calSelectedDate; });
     var label = (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + CAL_WEEKDAY_KO[d.getDay()] + ")";
     var items = [];
@@ -1550,12 +1466,6 @@
   wireCalendar();
 
   /* ---------- 홈(공지사항) 대시보드 위젯: 다가오는 일정 / 최근 활동 ---------- */
-  function nextThursdayLabel(){
-    var now = new Date();
-    var diff = (4 - now.getDay() + 7) % 7;
-    var target = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff);
-    return (target.getMonth()+1) + "월 " + target.getDate() + "일 (목)";
-  }
   function renderHomeWidgets(){
     var upEl = document.getElementById("home-upcoming");
     var actEl = document.getElementById("home-activity");
@@ -1654,9 +1564,6 @@
     });
   }
   wireNotifBell();
-
-  /* ---------- 11/26 성과보고회 출석 투표 (db-backed) ---------- */
-  var attendanceDocs = [];
 
   /* 좋아요·댓글 캐시 (자유게시판·사진게시판 전용) */
   var noticeDocsCache = [], noticeComments = {}, noticeOpenThreads = {};
@@ -2837,7 +2744,6 @@
   }
 
   /* ================= 명단 확인 로그인 · 단과대 구분 · 멘토 기능 ================= */
-  var COLLEGES = ["글로벌융합대학","아트앤디자인대학","과학기술대학","자유전공학부"];
   var rosterCache = null;
 
   function collegeVisible(d){
@@ -3035,9 +2941,8 @@
     try{ if(!roster && typeof LOCAL !== "undefined") roster = LOCAL.team_roster.filter(function(r){ return r.teamKey === state.team; }); }catch(e){}
     var mentees = (roster || []).filter(function(r){ return r.role === "멘티"; });
     if(!mentees.length){ el.innerHTML = '<div class="roster-empty">명단에 등록된 멘티가 없어요.</div>'; return; }
-    var verify = [], votes = [], posts = [];
+    var verify = [], posts = [];
     try{ verify = plainList(typeof verifyDocsCache !== "undefined" && verifyDocsCache ? verifyDocsCache : LOCAL.verify_posts); }catch(e){}
-    try{ votes = plainList(typeof attendanceDocs !== "undefined" && attendanceDocs ? attendanceDocs : LOCAL.attendance_votes); }catch(e){}
     try{ posts = plainList(typeof postsCache !== "undefined" && postsCache["team-posts"] ? postsCache["team-posts"] : LOCAL.team_posts); }catch(e){}
     el.innerHTML = mentees.map(function(m){
       var mine = verify.filter(function(v){ return v.author === m.name && v.team === state.team; });
@@ -3196,49 +3101,11 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="js/picnic.js?v=20261119a"></script>
-<script src="js/quest.js?v=20261124b"></script>
+<script src="js/picnic.js?v=20261214c"></script>
+<script src="js/quest.js?v=20261214c"></script>
 <script src="js/report.js?v=20261123b"></script>
-<script src="js/replay.js?v=20261214b"></script>
-<script>
-/* 사진 크게 보기 (여러 장이면 넘겨보기) */
-(function(){
-  window.__PZ = window.__PZ || {};
-  function openPZ(list, i){
-    var w = document.createElement("div");
-    w.style.cssText = "position:fixed;inset:0;z-index:10000;background:rgba(15,10,12,.92);display:flex;align-items:center;justify-content:center;padding:14px";
-    var btn = "position:absolute;border:0;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;cursor:pointer;";
-    w.innerHTML = '<img alt="" style="max-width:100%;max-height:calc(100% - 56px);border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.5)">' +
-      '<div data-c style="position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#fff;font:600 14px sans-serif"></div>' +
-      '<button type="button" data-z="x" aria-label="닫기" style="' + btn + 'top:12px;right:12px;width:42px;height:42px;font-size:24px">×</button>' +
-      (list.length > 1 ? '<button type="button" data-z="p" aria-label="이전" style="' + btn + 'left:10px;top:50%;margin-top:-24px;width:48px;height:48px;font-size:28px">‹</button>' +
-        '<button type="button" data-z="n" aria-label="다음" style="' + btn + 'right:10px;top:50%;margin-top:-24px;width:48px;height:48px;font-size:28px">›</button>' : "");
-    var im = w.querySelector("img"), c = w.querySelector("[data-c]");
-    function show(){ im.src = list[i]; c.textContent = list.length > 1 ? (i + 1) + " / " + list.length : ""; }
-    function go(d){ i = (i + d + list.length) % list.length; show(); }
-    function close(){ w.remove(); document.removeEventListener("keydown", key); }
-    function key(e){ if(e.key === "Escape") close(); if(e.key === "ArrowRight") go(1); if(e.key === "ArrowLeft") go(-1); }
-    w.addEventListener("click", function(e){
-      var b = e.target.closest("[data-z]");
-      if(b){ if(b.dataset.z === "x") close(); else go(b.dataset.z === "n" ? 1 : -1); return; }
-      if(e.target === im && list.length > 1){ go(1); return; }
-      close();
-    });
-    var sx = null;
-    w.addEventListener("touchstart", function(e){ sx = e.touches[0].clientX; }, { passive: true });
-    w.addEventListener("touchend", function(e){ if(sx === null || list.length < 2) return; var dx = e.changedTouches[0].clientX - sx; sx = null; if(Math.abs(dx) > 40){ go(dx < 0 ? 1 : -1); e.preventDefault(); } });
-    document.addEventListener("keydown", key);
-    show(); document.body.appendChild(w);
-  }
-  document.addEventListener("click", function(e){
-    var t = e.target && e.target.closest && e.target.closest("img[data-pz]");
-    if(!t) return;
-    e.preventDefault(); e.stopPropagation();
-    var l = window.__PZ[t.getAttribute("data-pz")] || [t.getAttribute("src")];
-    openPZ(l, 0);
-  }, true);
-})();
-</script>
+<script src="js/replay.js?v=20261214c"></script>
+<script src="js/photo-zoom.js?v=20261214"></script>
 
 <script>
 /* ===== 2026.11 디자인 개편: 로그인 영상 + 메뉴별 캠퍼스 사진 ===== */
