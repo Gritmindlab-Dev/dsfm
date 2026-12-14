@@ -12,11 +12,9 @@
 (function(){
   "use strict";
 
-  var EVENT_START = new Date("2026-10-29T10:00:00+09:00").getTime();
   var ATTEND_OPEN = new Date("2026-10-29T09:30:00+09:00").getTime(); /* 출석체크 버튼은 행사 당일 09:30부터 */
   function attendOpenNow(cfg){ return ((cfg && cfg.qrMode) === "on") || Date.now() >= ATTEND_OPEN; }
   var EVENT_END   = new Date("2026-10-29T16:00:00+09:00").getTime();
-  var REOPEN_END  = new Date("2026-11-06T23:59:59+09:00").getTime(); /* 미션 3 사진 인증 추가 기간 (11/6 금까지) */
   function reopenNow(){ var n = Date.now(); return n > EVENT_END; } /* 11/19: 기한 없이 다시 열어 둠 */
   var POINT_KEYS = ["b1","b2","b3","b4","b5"];
   /* QR 주소의 토큰은 sha256("dsfm-qr|토큰") 값으로만 비교해요 (토큰 원문은 코드에 없어요) */
@@ -111,19 +109,16 @@
     var mode = (cfg && cfg.qrMode) || "auto";
     if(mode === "on") return true;
     if(mode === "off") return false;
-    var n = Date.now();
     return true; /* 11/19: 행사 후에도 계속 참여할 수 있게 열어 둠 */
   }
   function pointName(cfg, k){ return (cfg && cfg.points && cfg.points[k]) || DEFAULT_POINT_NAMES[k]; }
   function stampCount(u){ var s = (u && u.stamps) || {}; return POINT_KEYS.filter(function(k){ return !!s[k]; }).length; }
   function boothTotal(cfg, b){ var c = cfg && cfg.booths && cfg.booths[b.key]; return c && typeof c.total === "number" ? c.total : b.total; }
   function boothUsed(cfg, b){ var c = cfg && cfg.booths && cfg.booths[b.key]; return (c && c.used) || 0; }
-  function boothClosed(cfg, b){ var c = cfg && cfg.booths && cfg.booths[b.key]; var t = boothTotal(cfg, b); return (t > 0 && boothUsed(cfg, b) >= t); }
+  function boothClosed(cfg, b){ var t = boothTotal(cfg, b); return (t > 0 && boothUsed(cfg, b) >= t); }
 
   /* ---------- 스타일 ---------- */
   var css = [
-    ".pk-banner{display:none;margin:0 0 18px;padding:13px 16px;border-radius:14px;background:linear-gradient(120deg,#4c1226,#7c1f3d);color:#fff;font-weight:700;font-size:14.5px;line-height:1.5;box-shadow:0 6px 18px rgba(76,18,38,.18)}",
-    ".pk-banner b{display:inline-block;margin-right:8px;padding:2px 8px;border-radius:999px;background:#ffd76a;color:#4c1226;font-size:11.5px;vertical-align:1px}",
     ".pk-wrap{max-width:560px}",
     ".pk-hero{border-radius:20px;padding:20px 20px 18px;background:linear-gradient(135deg,#7c1f3d 0%,#a8446a 100%);color:#fff;margin-bottom:16px;position:relative;overflow:hidden}",
     ".pk-hero .k{font-size:11.5px;letter-spacing:.12em;font-weight:700;opacity:.8}",
@@ -223,17 +218,6 @@
 
   function root(){ return document.getElementById("picnic-root"); }
 
-  /* ---------- 공지 배너 (모든 화면 위에) ---------- */
-  function renderBanner(){
-    var el = document.getElementById("picnic-banner");
-    if(!el) return;
-    var c = S.cfg || {};
-    if(c.bannerOn && c.banner){
-      el.innerHTML = "<b>현장 공지</b>" + esc(c.banner);
-      el.style.display = "block";
-    } else el.style.display = "none";
-  }
-
   /* ---------- 화면 ---------- */
   function stage(){
     var u = S.user;
@@ -254,7 +238,6 @@
   }
 
   function render(){
-    renderBanner();
     var el = root(); if(!el) return;
     if(!S.me){ el.innerHTML = ""; return; }
     if(S.user === undefined){ el.innerHTML = '<div class="pk-card">불러오는 중...</div>'; return; }
@@ -448,29 +431,6 @@
     var cnt = stampCount(S.user) + 1;
     return db.collection("picnic_users").doc(S.me.rosterId).update(upd).then(function(){ return cnt; });
   }
-  /* 사진 미션: 1명이 올리면 팀원 모두에게 스탬프 */
-  function teamStamp(key){
-    try{
-      var now = Date.now(), b = db.batch(), n = 0;
-      (S.members || []).forEach(function(m){
-        if(m.id === S.me.rosterId || !m.d || !m.d.teamId || (m.d.stamps && m.d.stamps[key])) return;
-        var u = {}; u["stamps." + key] = now; b.update(db.collection("picnic_users").doc(m.id), u); n++;
-      });
-      if(n) b.commit().catch(function(e){ console.warn("팀원 스탬프", e); });
-    }catch(e){ console.warn(e); }
-  }
-  /* 팀원이 이미 올린 사진 미션은 내 스탬프도 자동으로 (늦게 합류한 팀원 등) */
-  var autoTried = {};
-  function autoTeamStamps(){
-    return; /* 현장에서 팀과 관계없이 함께 다녀서, 팀원 자동 적립은 끔 */
-    var u = S.user; if(!u || !u.teamId || !u.verifiedAt || !db) return;
-    POINT_KEYS.forEach(function(k){
-      if(MISSIONS[k].type !== "photo" || !S.proofs[k] || (u.stamps && u.stamps[k]) || autoTried[k]) return;
-      if(S.proofs[k].teamId !== u.teamId || S.proofs[k].byId === S.me.rosterId) return;
-      autoTried[k] = 1;
-      giveStamp(k).then(function(cnt){ showStampPop(k, cnt, (S.proofs[k].by || "팀원") + " 님이 팀 사진을 올려서 함께 적립됐어요"); }).catch(function(){ autoTried[k] = 0; });
-    });
-  }
   /* mode: "new"(미션 하기) | "team"(팀원이 이미 사진 인증 → 스탬프 적립됨) | "done"(다시 보기) */
   function showMission(key, mode, headline){
     var m = MISSIONS[key]; if(!m) return;
@@ -547,7 +507,6 @@
     sha256("dsfm-qr|" + tok).then(function(h){
       var key = POINT_KEYS.filter(function(k){ return POINT_HASH[k] === h; })[0];
       if(!key){ toast("올바른 피크닉데이 QR이 아니에요.", "bad"); return; }
-      var nm = pointName(S.cfg, key);
       if(!qrOpenNow(S.cfg)){ toast("지금은 QR 스탬프 인정 시간이 아니에요 (10:00~16:00).", "bad"); return; }
       if(!u || !u.attendAt){ toast("먼저 [출석체크]를 하고 운영본부에서 팀을 배정받아 주세요.", "bad"); return; }
       if(!u.verifiedAt){ toast("운영본부에서 출석 확인을 받은 뒤에 QR을 찍어야 미션이 열려요.", "bad"); return; }
@@ -634,7 +593,7 @@
     S.team = null; S.members = []; S.proofs = {};
     if(!teamId) return;
     unsubProofs = db.collection("picnic_missions").where("teamId", "==", teamId).onSnapshot(function(s){
-      var m = {}; s.docs.forEach(function(d){ var x = d.data(); m[x.key] = x; }); S.proofs = m; render(); autoTeamStamps();
+      var m = {}; s.docs.forEach(function(d){ var x = d.data(); m[x.key] = x; }); S.proofs = m; render();
     }, function(){});
     unsubTeam = db.collection("picnic_teams").doc(teamId).onSnapshot(function(s){ S.team = s.exists ? s.data() : null; render(); }, function(){});
     unsubMembers = db.collection("picnic_users").where("teamId", "==", teamId).onSnapshot(function(s){
@@ -654,7 +613,6 @@
       S.user = s.exists ? s.data() : null;
       watchTeam(S.user && S.user.teamId ? S.user.teamId : null);
       render();
-      autoTeamStamps();
       flushPending();
       if(!pendingTried){ pendingTried = true; setTimeout(processPending, 600); }
     }, function(err){ console.warn(err); S.user = null; render(); });
