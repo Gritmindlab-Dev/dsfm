@@ -25,8 +25,6 @@
   .tm-p input{width:20px;height:20px;accent-color:var(--wine-deep);flex:none}
   .tm-p .nm{font-weight:700;font-size:15px}.tm-p .sb{font-size:12px;color:var(--ink-soft)}
   .tm-p .r{margin-left:auto;text-align:right;font-size:12px;color:var(--ink-soft);white-space:nowrap}
-  .tm-group{border:1.5px dashed #e3cdd3;border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .tm-group .gn{font-weight:700}
   .tm-sticky{position:sticky;bottom:0;background:#fff;border-top:2px solid var(--wine-deep);padding:12px 14px;margin:12px -16px -16px;border-radius:0 0 14px 14px}
   .tm-team{border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
   .tm-team .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
@@ -115,10 +113,6 @@
     "과학기술대학 과기 7반": { name: "강지헌", major: "디지털소프트웨어공학", note: "" }
   };
   function advisorOf(t){ var k = t && t.d ? (t.d.sourceTeam || t.d.name) : ""; return ADVISORS[k] || null; }
-  function mentorTeamKeys(){
-    var m = {}; (roster || []).forEach(function(r){ if(r.role === "멘토") m[r.teamKey || ((r.college ? r.college + " " : "") + (r.team || ""))] = 1; });
-    return m;
-  }
   function autoTeamId(key){ return "auto_" + String(key).replace(/[\/\s.#$\[\]]+/g, "_"); }
   function runAuto(){
     if(!autoOn() || !roster) return;
