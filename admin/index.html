@@ -22,8 +22,7 @@
   body{background:var(--cream); color:var(--ink); font-family:"Noto Sans KR",system-ui,-apple-system,sans-serif; word-break:keep-all; -webkit-font-smoothing:antialiased;}
   button{font-family:inherit;}
 
-  #login-screen{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px;
-    background:radial-gradient(1200px 700px at 50% -12%, #fdf1f3 0%, var(--blush) 62%);}
+  #login-screen{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px;}
   .login-card{width:100%; max-width:360px; background:var(--paper); border-radius:18px; padding:30px 26px; box-shadow:0 20px 50px rgba(42,30,34,.14);}
   .login-card h1{font-size:19px; margin:0 0 4px; color:var(--wine-deep);}
   .login-card .sub{font-size:12.5px; color:var(--ink-soft); margin-bottom:20px;}
@@ -38,11 +37,8 @@
   .login-note a{color:var(--wine-deep); font-weight:700;}
   /* ================= 운영진(관리자) 화면 ================= */
   #admin-root{min-height:100vh; background:var(--cream); color:var(--ink);}
-  .adm-top{
-    background:linear-gradient(120deg, var(--wine-deep), var(--wine)); color:#fff;
-    padding:16px 22px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  .adm-top{ color:#fff; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;
   }
-  .adm-brand{font-weight:700; font-size:16px;}
   .adm-who{font-size:11.5px; color:rgba(255,255,255,.7); margin-top:2px;}
   .adm-top-btn{
     all:unset; box-sizing:border-box; cursor:pointer; border:1px solid rgba(255,255,255,.45); border-radius:999px;
@@ -135,11 +131,6 @@
   .adm-reply{margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;}
   .adm-reply .adm-input{flex:1 1 200px; padding:8px 10px; font-size:13px;}
   .adm-reply .adm-select{flex:0 0 120px; padding:8px 10px; font-size:13px;}
-  .login-admin-link{
-    all:unset; box-sizing:border-box; cursor:pointer; display:block; width:100%; text-align:center; margin-top:12px;
-    font-size:12px; font-weight:700; color:var(--wine-deep); padding:9px; border-radius:10px; border:1.5px dashed var(--line);
-  }
-  .login-admin-link:hover{background:var(--blush);}
   @media (max-width:760px){
     .adm-top{padding:14px 16px;}
     .adm-tabs{padding:10px 16px;}
@@ -625,7 +616,7 @@
         (isMaster ? '<div style="display:flex;gap:8px;flex-wrap:wrap"><input class="adm-input" id="sheet-url" value="' + esc(cfg.sheetUrl || "") + '" placeholder="https://script.google.com/macros/s/…/exec" style="flex:1;min-width:240px"><button class="adm-btn small" type="button" data-adm="sheet-save">저장</button></div>' : '') + '</div>';
       return h;
     }
-    var liveTimer = setInterval(function(){
+    setInterval(function(){
       var box = document.getElementById("live-tally"); if(!box || tab !== "replay") return;
       if(!(candDoc() || {}).liveOpen) return;
       col("attendance_votes").where("kind", "==", "livevote").get().then(function(s){ var lv = s.docs.map(function(x){ return x.data(); }), b2 = document.getElementById("live-tally"); if(b2) b2.innerHTML = liveTallyHtml(lv); var b3 = document.getElementById("final-score"); if(b3 && !(document.activeElement && document.activeElement.hasAttribute && document.activeElement.hasAttribute("data-ex"))) b3.innerHTML = finalScoreHtml(lv); }).catch(function(){});
@@ -694,7 +685,7 @@
         '<p class="adm-desc">멘토가 제출한 팀 결과보고서(PPTX·PDF)예요. 제출한 멘토 본인과 운영진만 볼 수 있어요. 파일을 내려받아 확인한 뒤 <b>확인 완료</b>를 눌러 주세요. 같은 멘토가 여러 번 올리면 <b>1명으로 세고 마지막 파일만</b> 보여요.</p>' +
         '<div class="adm-item-meta" style="margin:0 0 12px">제출 <b>' + list.length + '</b>명 / 멘토 ' + mentors.length + '명 · 확인 완료 ' + okN + '명 · 미제출 ' + missing.length + '명</div>' +
         '<div class="adm-list">' + (list.length ? list.map(function(x){
-          var p = x.d, ok = p.status === "확인완료", k = p.rosterId || (p.team + "|" + p.author);
+          var p = x.d, ok = p.status === "확인완료";
           return '<div class="adm-item" data-id="' + esc(x.id) + '"><div class="adm-item-top"><span class="adm-tag ' + (ok ? "green" : "gold") + '">' + (ok ? "확인완료" : "제출") + '</span>' +
             '<b style="margin-left:6px">' + esc(p.author || "멘토") + '</b><span class="adm-item-meta" style="margin:0 0 0 8px">' + esc([p.college, p.teamName].filter(Boolean).join(" · ")) + '</span>' +
             '<span class="adm-item-meta" style="margin:0 0 0 auto">' + fmtTime(p.createdAt) + '</span></div>' +
@@ -1804,44 +1795,6 @@
   }
 })();
 </script>
-<script>
-/* 사진 크게 보기 (여러 장이면 넘겨보기) */
-(function(){
-  window.__PZ = window.__PZ || {};
-  function openPZ(list, i){
-    var w = document.createElement("div");
-    w.style.cssText = "position:fixed;inset:0;z-index:10000;background:rgba(15,10,12,.92);display:flex;align-items:center;justify-content:center;padding:14px";
-    var btn = "position:absolute;border:0;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;cursor:pointer;";
-    w.innerHTML = '<img alt="" style="max-width:100%;max-height:calc(100% - 56px);border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.5)">' +
-      '<div data-c style="position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#fff;font:600 14px sans-serif"></div>' +
-      '<button type="button" data-z="x" aria-label="닫기" style="' + btn + 'top:12px;right:12px;width:42px;height:42px;font-size:24px">×</button>' +
-      (list.length > 1 ? '<button type="button" data-z="p" aria-label="이전" style="' + btn + 'left:10px;top:50%;margin-top:-24px;width:48px;height:48px;font-size:28px">‹</button>' +
-        '<button type="button" data-z="n" aria-label="다음" style="' + btn + 'right:10px;top:50%;margin-top:-24px;width:48px;height:48px;font-size:28px">›</button>' : "");
-    var im = w.querySelector("img"), c = w.querySelector("[data-c]");
-    function show(){ im.src = list[i]; c.textContent = list.length > 1 ? (i + 1) + " / " + list.length : ""; }
-    function go(d){ i = (i + d + list.length) % list.length; show(); }
-    function close(){ w.remove(); document.removeEventListener("keydown", key); }
-    function key(e){ if(e.key === "Escape") close(); if(e.key === "ArrowRight") go(1); if(e.key === "ArrowLeft") go(-1); }
-    w.addEventListener("click", function(e){
-      var b = e.target.closest("[data-z]");
-      if(b){ if(b.dataset.z === "x") close(); else go(b.dataset.z === "n" ? 1 : -1); return; }
-      if(e.target === im && list.length > 1){ go(1); return; }
-      close();
-    });
-    var sx = null;
-    w.addEventListener("touchstart", function(e){ sx = e.touches[0].clientX; }, { passive: true });
-    w.addEventListener("touchend", function(e){ if(sx === null || list.length < 2) return; var dx = e.changedTouches[0].clientX - sx; sx = null; if(Math.abs(dx) > 40){ go(dx < 0 ? 1 : -1); e.preventDefault(); } });
-    document.addEventListener("keydown", key);
-    show(); document.body.appendChild(w);
-  }
-  document.addEventListener("click", function(e){
-    var t = e.target && e.target.closest && e.target.closest("img[data-pz]");
-    if(!t) return;
-    e.preventDefault(); e.stopPropagation();
-    var l = window.__PZ[t.getAttribute("data-pz")] || [t.getAttribute("src")];
-    openPZ(l, 0);
-  }, true);
-})();
-</script>
+<script src="../js/photo-zoom.js?v=20261214"></script>
 </body>
 </html>
