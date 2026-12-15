@@ -1909,13 +1909,14 @@
   }
 
   /* ================= 로그인 팝업 공지 (운영진 페이지 '공지 관리'에서 '팝업으로 띄우기' 체크) ================= */
-  var popupShown = {};
+  var popupShown = {}, popupDocs = [];
   var POP_PAGES = ["announce", "mission", "verify"];
   function popImgOk(u){ return typeof u === "string" && (/^img\/[A-Za-z0-9_.-]+\.(png|jpe?g|webp)$/.test(u) || /^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+\/=]+$/.test(u)); }
   function todayKey(){ var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
   function maybePopup(docs){
+    if(docs) popupDocs = docs;   /* 항상 최신 공지 기준으로 띄움 */
     if(!state.name || document.getElementById("announce-popup")) return;
-    var list = (docs || []).map(function(d){ var o = d.data() || {}; o.id = d.id; return o; })
+    var list = (popupDocs || []).map(function(d){ var o = d.data() || {}; o.id = d.id; return o; })
       .filter(function(n){ return n.popup && collegeVisible(n) && (n.popupUntil ? Date.now() < n.popupUntil : (Date.now() - (n.createdAt || 0)) < 864e5); })
       .sort(function(a, b){ return (b.createdAt || 0) - (a.createdAt || 0); });
     var n = list.filter(function(x){
@@ -1944,7 +1945,7 @@
       if(!b && e.target !== wrap) return;
       if(b && b.dataset.pop === "today"){ try{ localStorage.setItem("dsfm_popup_" + n.id, todayKey()); }catch(err){} }
       wrap.remove();
-      setTimeout(function(){ maybePopup(docs); }, 200);
+      setTimeout(function(){ maybePopup(); }, 200);
     });
     document.body.appendChild(wrap);
   }
@@ -3074,7 +3075,11 @@
         /* 지난 행사(PICNIC DAY) 공지는 학생 화면에서 내려요 — 데이터는 운영진 페이지에 그대로 남아 있어요 */
         announceDocs = snap.docs.filter(function(d){ var n = d.data() || {}; return !/PICNIC\s*DAY|피크닉/i.test((n.label || "") + " " + (n.tag || "")); });
         renderAnnouncements();
-        try{ maybePopup(snap.docs); }catch(e){}
+        /* 기기에 저장된 옛 공지(캐시)로는 팝업을 띄우지 않고, 서버 최신 공지로만 띄움 */
+        try{
+          if(!(snap.metadata && snap.metadata.fromCache)) maybePopup(snap.docs);
+          else d.collection("announcements").get({ source: "server" }).then(function(s2){ maybePopup(s2.docs); }, function(){});
+        }catch(e){}
       }, function(){});
     }catch(e){}
   }
