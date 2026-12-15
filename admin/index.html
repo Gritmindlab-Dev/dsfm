@@ -234,7 +234,7 @@
     {key:"accounts",label:"운영진 계정", masterOnly:true},
     {key:"logs",    label:"로그인 기록", masterOnly:true}
   ];
-  var COLLS = ["announcements","sched_events","verify_posts","suggestion_posts","private_posts","photo_posts","team_posts","polls","poll_votes","missions","team_roster","login_keys","photo_comments"];
+  var COLLS = ["announcements","sched_events","verify_posts","suggestion_posts","private_posts","photo_posts","team_posts","polls","poll_votes","missions","team_roster","login_keys","photo_comments","picnic_users"];
   var DEFAULT_COLLEGES = ["글로벌융합대학","아트앤디자인대학","과학기술대학","자유전공학부"];
   function keyFor(name, pin){
     var text = "dsfm|" + String(name).replace(/\s+/g, "") + "|" + String(pin).replace(/\D/g, "");
@@ -346,16 +346,54 @@
         dashPolls() +
         '<div class="adm-card"><div class="adm-card-title">팀별 활동 현황</div>' +
         (teamNames.length ?
-          '<div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>팀</th><th>명단 인원</th><th>팀 게시글</th><th>미션 인증</th><th>승인</th><th>투표 응답</th></tr></thead><tbody>' +
+          '<div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>팀</th><th>명단 인원</th><th>팀 게시글</th><th>인증게시판 글</th><th>승인</th><th>투표 응답</th></tr></thead><tbody>' +
           teamNames.map(function(t){ var r = teams[t];
             return '<tr><td><b>' + esc(t) + '</b></td><td>' + r.roster + '</td><td>' + r.posts + '</td><td>' + r.verify + '</td><td>' + r.approved + '</td><td>' + r.votes + '</td></tr>';
           }).join("") + '</tbody></table></div>' +
           '<div class="adm-actions" style="margin-top:12px"><button class="adm-btn ghost small" type="button" data-adm="csv-teams">CSV로 내려받기 (성과보고서용)</button></div>'
           : '<div class="adm-empty">아직 활동 기록이 없어요.</div>') +
         '</div>';
+      html += questCard();
       if(opts.demoNote) html += '<div class="adm-note">' + opts.demoNote + '</div>';
       mainEl.innerHTML = html;
       mainEl._teams = teams; mainEl._teamNames = teamNames;
+    }
+    /* 한눈에 보기: 멘토별 2학기 미션·퀘스트 현황 (10월 사전 미션 투표·PICNIC DAY 출석·11월 퀘스트·결과보고서) */
+    function questRows(){
+      var polls = S.missions.filter(function(x){ return x.d.month === "2026-10" && x.d.action === "poll" && x.d.linkPollId; })
+        .sort(function(a, b){ return (a.d.order || 0) - (b.d.order || 0); }).map(function(x){ return x.d.linkPollId; });
+      var voted = {}, pic = {}, tt = {}, rp = {}, rep = {};
+      S.poll_votes.forEach(function(x){ if(x.d.rosterId && polls.indexOf(x.d.pollId) >= 0) (voted[x.d.rosterId] = voted[x.d.rosterId] || {})[x.d.pollId] = 1; });
+      S.picnic_users.forEach(function(x){ if(x.d.attendAt) pic[x.d.rosterId || x.id] = 1; });
+      S.photo_posts.forEach(function(x){ if(x.d.type === "quest_tt" && x.d.rosterId) tt[x.d.rosterId] = 1; });
+      S.photo_comments.forEach(function(x){ if(x.d.kind === "quest" && x.d.rosterId) rp[x.d.rosterId] = 1; });
+      S.suggestion_posts.forEach(function(x){ if(x.d.kind === "final_report" && x.d.rosterId) rep[x.d.rosterId] = 1; });
+      return scoped("team_roster").filter(function(x){ return x.d.role === "멘토" && !x.d.staffPreview; }).map(function(x){
+        var v = voted[x.id] || {};
+        var r = { college: x.d.college || "", team: x.d.team || "", name: x.d.name || "", v1: !!(polls[0] && v[polls[0]]), v2: !!(polls[1] && v[polls[1]]),
+                  picnic: !!pic[x.id], tt: !!tt[x.id], reply: !!rp[x.id], report: !!rep[x.id] };
+        r.active = r.v1 || r.v2 || r.picnic || r.tt || r.reply;
+        return r;
+      }).sort(function(a, b){ return a.college.localeCompare(b.college, "ko") || a.team.localeCompare(b.team, "ko", {numeric:true}); });
+    }
+    function questCard(){
+      var rows = questRows(); if(!rows.length) return "";
+      function ok(b){ return b ? '<b style="color:#2f7a4b">✓</b>' : '<span style="color:#c9b8be">–</span>'; }
+      var act = rows.filter(function(r){ return r.active; }).length, repN = rows.filter(function(r){ return r.report; }).length,
+          bad = rows.filter(function(r){ return r.report && !r.active; }).length;
+      return '<div class="adm-card"><div class="adm-card-title">멘토별 2학기 미션·퀘스트 현황</div>' +
+        '<p class="adm-desc" style="margin:0 0 10px">10월 미션(사전 미션 투표 2회·PICNIC DAY 출석)과 11월 퀘스트(시간표 공개·멘티 질문 답글) 참여 기록이에요. 하나라도 있으면 2학기 활동 실적이 있는 것으로 봐요. (위 팀별 활동 현황의 팀 게시글·인증게시판 글과는 별개예요)</p>' +
+        '<div class="adm-item-meta" style="margin:0 0 10px">멘토 <b>' + rows.length + '</b>명 · 활동 실적 있음 <b>' + act + '</b>명 · 결과보고서 제출 <b>' + repN + '</b>명' +
+          (bad ? ' · <b style="color:#b4233f">실적 없이 결과보고서만 제출 ' + bad + '명</b>' : '') + '</div>' +
+        '<div class="adm-table-wrap"><table class="adm-table"><thead><tr>' + (isSuper ? '<th>단과대</th>' : '') +
+          '<th>반</th><th>멘토</th><th>사전 미션①</th><th>사전 미션②</th><th>PICNIC DAY</th><th>시간표 공개</th><th>질문 답글</th><th>2학기 실적</th><th>결과보고서</th></tr></thead><tbody>' +
+        rows.map(function(r){
+          var warn = r.report && !r.active;
+          return '<tr' + (warn ? ' style="background:#fdecef"' : '') + '>' + (isSuper ? '<td>' + esc(r.college) + '</td>' : '') +
+            '<td><b>' + esc(r.team) + '</b></td><td>' + esc(r.name) + '</td><td>' + ok(r.v1) + '</td><td>' + ok(r.v2) + '</td><td>' + ok(r.picnic) + '</td><td>' + ok(r.tt) + '</td><td>' + ok(r.reply) + '</td>' +
+            '<td>' + (r.active ? '<b style="color:#2f7a4b">있음</b>' : '<b style="color:#b4233f">없음</b>') + '</td><td>' + (r.report ? '제출' : '<span style="color:#9a8a90">미제출</span>') + '</td></tr>';
+        }).join("") + '</tbody></table></div>' +
+        '<div class="adm-actions" style="margin-top:12px"><button class="adm-btn ghost small" type="button" data-adm="csv-quest">CSV로 내려받기 (미션·퀘스트 현황)</button></div></div>';
     }
     /* 한눈에 보기: 진행 중인 투표 현황 (모든 운영진이 볼 수 있어요) */
     function dashPolls(){
@@ -1559,6 +1597,13 @@
         downloadCsv("건의함.csv", [["단과대","작성자","내용","상태","답변","작성시각"]].concat(scoped("suggestion_posts").filter(function(x){ return !x.d.kind; }).sort(byNewest).map(function(x){
           return [x.d.college || "", x.d.author, x.d.text, x.d.status || "접수", x.d.reply || "", x.d.createdAt ? new Date(x.d.createdAt).toLocaleString("ko-KR") : ""];
         }))); return;
+      }
+      if(a === "csv-quest"){
+        downloadCsv("멘토별_미션퀘스트_현황.csv", [["단과대","반","멘토","사전 미션①","사전 미션②","PICNIC DAY","시간표 공개","질문 답글","2학기 활동 실적","결과보고서"]].concat(questRows().map(function(r){
+          function o(b){ return b ? "O" : ""; }
+          return [r.college, r.team, r.name, o(r.v1), o(r.v2), o(r.picnic), o(r.tt), o(r.reply), r.active ? "있음" : "없음", r.report ? "제출" : "미제출"];
+        })));
+        return;
       }
       if(a === "csv-teams"){
         var tm = mainEl._teams || {}, tn = mainEl._teamNames || [];
